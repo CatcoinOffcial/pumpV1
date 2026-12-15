@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>pump v1: bringing back what made early launches work</title>
+<meta name="description" content="Launch coins with Phantom. No fee sharing, no stock pairing: cashback to holders or fees to the dev.">
+<meta property="og:title" content="introducing pump v1">
+<meta property="og:description" content="before fees, bundles, and extraction.">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cg transform='rotate(-45 32 32)'%3E%3Crect x='7' y='19' width='50' height='26' rx='13' fill='%2312372d'/%3E%3Cpath d='M20 22h12v20H20a10 10 0 0 1 0-20z' fill='%2355da8e'/%3E%3Cpath d='M33 22h11a10 10 0 0 1 0 20H33z' fill='%23fff'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* Couleurs relevées sur les captures d'écran */
+:root{--bg:#161721;--card:#202330;--bd:#333648;--mut:#2a2d3d;--mf:#9da2b4;--fg:#f2f4f8;--pr:#52d38c;--prf:#0f1d15}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--fg);font:400 16px/1.5 'IBM Plex Mono',ui-monospace,monospace;min-height:100vh;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}button,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--pr);outline-offset:2px}
+.mf{color:var(--mf)}.pr{color:var(--pr)}.b{font-weight:700}
+/* en-tête */
+.hd{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid var(--bd);padding:12px 16px}
+.hd .l,.hd .r{display:flex;align-items:center;gap:12px}.hd .r{gap:8px}
+.brand{display:flex;align-items:center;gap:12px;font-size:14px;font-weight:700}
+.brand svg{width:36px;height:36px}
+.dn{display:none;gap:12px;font-size:14px;color:var(--mf)}
+.dn a:hover,.mn a:hover{color:var(--fg);text-decoration:underline}.dn a.on,.mn a.on{color:var(--pr)}
+.mn{display:flex;gap:16px;font-size:13px;color:var(--mf);padding:8px 16px;border-bottom:1px solid var(--bd)}
+@media(min-width:640px){.dn{display:flex}.mn{display:none}}
+@media(max-width:480px){.hd{padding:10px 12px;gap:8px}.btn{font-size:12px;padding:6px 9px}.brand{gap:8px;font-size:13px}.brand svg{width:30px;height:30px}.hd .l,.hd .r{gap:8px}.hd .r{gap:6px}}
+.btn,.brand span{white-space:nowrap}
+.btn{display:inline-block;border-radius:6px;padding:6px 12px;font-size:14px;font-weight:600;cursor:pointer;border:1px solid transparent;transition:opacity .15s,background .15s}
+.fill{background:var(--pr);color:var(--prf)}.fill:hover{opacity:.9}
+.out{border-color:var(--pr);color:var(--pr);background:none}.out:hover{background:rgba(82,211,140,.15)}
+/* accueil */
+.hero{max-width:768px;margin:0 auto;padding:48px 16px 32px;display:flex;flex-direction:column;align-items:center;text-align:center}
+.hero>svg{width:96px;height:96px;animation:spin 12s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+.hero .intro{margin-top:24px;font-size:14px;color:var(--mf)}
+h1.big{font-size:48px;line-height:1;font-weight:700;letter-spacing:-.025em}
+.hero .t1{margin-top:16px;font-size:18px;line-height:28px}
+.cta{margin-top:32px;padding:12px 32px;font-size:20px;line-height:28px;font-weight:700}
+@media(min-width:640px){h1.big{font-size:60px}}
+.feat{max-width:896px;margin:0 auto;padding:0 16px 40px;display:grid;gap:12px}
+@media(min-width:640px){.feat{grid-template-columns:repeat(3,1fr)}}
+.card{border:1px solid var(--bd);background:var(--card);border-radius:6px;padding:16px;transition:border-color .15s}
+.feat .card:hover{border-color:rgba(82,211,140,.5)}
+.card p.s{margin-top:4px;font-size:14px;color:var(--mf)}
+.board{max-width:1280px;margin:0 auto;padding:40px 16px 80px}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:16px}
+.inp{height:36px;border:1px solid var(--bd);background:var(--card);border-radius:6px;padding:0 12px;font-size:14px;outline:none}
+.inp:focus{border-color:var(--pr)}.inp::placeholder{color:var(--mf)}
+.sort{border:0;border-radius:6px;padding:6px 12px;font-size:14px;background:var(--mut);cursor:pointer}.sort.on{background:var(--pr);color:var(--prf)}
+.cnt{margin-left:auto;font-size:14px;color:var(--mf)}
+.empty{padding:40px 0;text-align:center;color:var(--mf)}.empty a{color:var(--pr)}.empty a:hover{text-decoration:underline}
+footer{border-top:1px solid var(--bd);padding:24px;text-align:center;font-size:12px;color:var(--mf)}
+/* pages intérieures */
+.pg{max-width:1280px;margin:0 auto;padding:40px 16px 80px}.pg.n{max-width:720px}
+.back{font-size:12px;color:var(--mf)}.back:hover{color:var(--fg);text-decoration:underline}
+h1.h{margin:16px 0 8px;font-size:24px;font-weight:700;line-height:32px}
+.panel{margin-top:24px;border:1px solid var(--bd);background:var(--card);border-radius:6px;min-height:290px;display:grid;place-items:center;text-align:center;padding:32px}
+.panel svg{width:44px;height:44px}.panel p{margin:16px 0 20px;font-size:14px;color:var(--mf)}
+.panel .btn{padding:10px 24px;font-weight:700}
+/* how it works */
+.lead{color:var(--mf);font-size:14px;max-width:560px}
+h2.sec{margin:44px 0 14px;font-size:14px;font-weight:700;color:var(--pr)}
+.step{display:flex;gap:16px;margin-bottom:10px}.step .n{color:var(--pr);font-weight:700;white-space:nowrap}
+.step b{display:block}.step span{font-size:14px;color:var(--mf)}
+.two{display:grid;gap:12px}@media(min-width:640px){.two{grid-template-columns:1fr 1fr}}
+details{border:1px solid var(--bd);background:var(--card);border-radius:6px;margin-bottom:8px}
+summary{cursor:pointer;padding:12px 16px;font-size:14px;font-weight:600;list-style:none}summary::-webkit-details-marker{display:none}
+summary::before{content:"[+] ";color:var(--pr)}details[open] summary::before{content:"[−] "}
+details p{padding:0 16px 14px;font-size:14px;color:var(--mf)}
+.risk{margin-top:36px;border-top:1px dashed var(--bd);padding-top:16px;font-size:12px;color:var(--mf)}
+/* formulaire */
+label.f{display:block;margin:18px 0 6px;font-size:12px;color:var(--mf)}
+.inp.w{width:100%}textarea.inp{height:96px;padding:10px 12px;resize:vertical}
+.hint{display:flex;justify-content:space-between;font-size:11px;color:var(--mf);margin-top:4px}.err{color:#ff7a7a}
+.drop{display:block;border:1px dashed var(--bd);background:var(--card);border-radius:6px;padding:22px;text-align:center;font-size:13px;color:var(--mf);cursor:pointer}.drop:hover{border-color:var(--pr)}
+.opt{display:flex;gap:10px;align-items:flex-start;cursor:pointer}.opt input{accent-color:var(--pr);margin-top:5px}
+.opt:has(input:checked){border-color:var(--pr)}
+#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:var(--card);border:1px solid var(--pr);border-radius:6px;padding:10px 16px;font-size:13px;max-width:90vw;transition:.25s}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app"></div><div id="toast" role="status"></div>
+<script>
+/* ---------- Logo (SVG fourni dans le code source d'origine) ---------- */
+const pill=()=>`<svg viewBox="0 0 64 64" aria-hidden="true"><g transform="rotate(-45 32 32)"><rect x="7" y="19" width="50" height="26" rx="13" fill="#12372d"/><path d="M20 22h12v20H20a10 10 0 0 1 0-20z" fill="#55da8e"/><path d="M12 38a10 10 0 0 0 8 4h12v-4H20a10 10 0 0 1-8 0z" fill="#56c58a" opacity=".9"/><path d="M33 22h11a10 10 0 0 1 0 20H33z" fill="#fff"/><path d="M33 38h11a10 10 0 0 0 9-5.5a10 10 0 0 1-9 9.500H33z" fill="#d2e4df"/><rect x="31.6" y="21" width="1.6" height="22" fill="#12372d"/><path d="M15.5 27.5a7 7 0 0 0 0 9" stroke="#fff" stroke-width="1.3" fill="none" stroke-linecap="round" stroke-dasharray="1.5 2.2"/></g></svg>`;
+const links=(p)=>[["how it works","how"],["coins","coins"]].map(([t,h])=>`<a href="#/${h}" class="${p==h?'on':''}">[${t}]</a>`).join('');
+const header=(p,full=true)=>`<header class="hd"><div class="l"><a class="brand" href="#/">${pill()}<span>pump v1</span></a>${full?`<nav class="dn" aria-label="main">${links(p)}</nav>`:''}</div>
+<div class="r"><a class="btn out" href="#/launch">[launch]</a></div></header>${full?`<nav class="mn" aria-label="main">${links(p)}</nav>`:''}`;
+const foot='<footer>pump v1 · the way it used to be</footer>';
+
+/* ---------- Pages ---------- */
+const home=()=>`${header('home')}
+<section class="hero">${pill()}<p class="intro">introducing</p><h1 class="big">pump <span class="pr">v1</span></h1>
+<p class="t1">bringing back what made early launches work</p><p class="mf">before fees, bundles, and extraction</p>
+<a class="btn fill cta" href="#/launch">[launch a coin]</a></section>
+<section class="feat">
+<div class="card"><p class="b pr">no fee sharing</p><p class="s">no platform cut taken from your holders.</p></div>
+<div class="card"><p class="b pr">no stock pairing</p><p class="s">pure coins. nothing bolted on.</p></div>
+<div class="card"><p class="b pr">you choose</p><p class="s">cashback to holders, or keep fees as the dev.</p></div></section>
+<section class="board" id="board"><div class="bar"><input class="inp" id="q" style="width:256px" placeholder="search for token" aria-label="search for token">
+<button class="sort on" data-s="time">sort: creation time</button><button class="sort" data-s="cap">sort: market cap</button><span class="cnt">0 coins launched</span></div>
+<p class="empty" id="empty">no coins yet — be the first to <a href="#/launch">[start a new coin]</a></p></section>${foot}`;
+
+const coins=()=>`${header('coins',false)}<main class="pg"><a class="back" href="#/">[go back]</a><h1 class="h">recently launched</h1>
+<div class="panel"><div>${pill()}<p>no coins yet</p><a class="btn fill" href="#/launch">[launch the first one]</a></div></div></main>`;
+
+const steps=[["connect phantom","Connect your Phantom wallet. Phantom asks for your approval before anything happens."],["fill in your coin","Give it a name, a ticker, a description and an image."],["choose how fees work","Cashback to holders, or keep the fees as the dev. You pick."],["launch","Your coin joins the board with its contract address and a link to open it on pump.fun."]];
+const how=()=>`${header('how')}<main class="pg n"><a class="back" href="#/">[go back]</a><h1 class="h" style="font-size:36px;line-height:1.1;margin-top:20px">how it works</h1>
+<p class="lead">pump v1 brings back what made early launches work: before fees, bundles, and extraction. here is the whole flow, from wallet to board.</p>
+<h2 class="sec">[ four steps ]</h2>
+${steps.map(([t,d],i)=>`<div class="card step"><span class="n">[${i+1}]</span><div><b>${t}</b><span>${d}</span></div></div>`).join('')}
+<h2 class="sec">[ what you choose ]</h2>
+<div class="two"><div class="card"><p class="b pr">cashback to holders</p><p class="s">the coin’s fees go back to the people holding it, instead of to you.</p></div>
+<div class="card"><p class="b pr">fees to the dev</p><p class="s">you keep the fees as the creator of the coin.</p></div></div>
+<h2 class="sec">[ what is different ]</h2>
+<div class="two" style="grid-template-columns:1fr"><div class="card"><p class="b pr">no fee sharing</p><p class="s">no platform cut taken from your holders.</p></div>
+<div class="card"><p class="b pr">no stock pairing</p><p class="s">pure coins. nothing bolted on.</p></div></div>
+<h2 class="sec">[ the board ]</h2>
+<p class="lead">every launched coin appears on <a class="pr" href="#/coins" style="text-decoration:underline">the coins page</a> and on the home board. search by name or ticker, and sort by creation time or by market cap. until live market data is connected, a coin shows “market cap: not live yet”.</p>
+<h2 class="sec">[ questions ]</h2>
+<details><summary>what does cashback to holders mean?</summary><p>if you pick cashback, the coin’s fees go back to its holders instead of to you, the dev.</p></details>
+<details><summary>can i keep the fees myself?</summary><p>yes. pick “fees to the dev” and the fees stay with you.</p></details>
+<details><summary>where does my coin live?</summary><p>it gets a contract address, shown on its card, and a link to open it on pump.fun.</p></details>
+<details><summary>do i need a wallet?</summary><p>yes, launching uses Phantom. nothing is sent until you approve it in your wallet.</p></details>
+<p class="risk">coins are volatile and can lose all their value. nothing here is financial advice. do your own research.</p>
+<p style="margin-top:28px;text-align:center"><a class="btn fill cta" href="#/launch">[launch a coin]</a></p></main>${foot}`;
+
+const launch=()=>`${header('launch',false)}<main class="pg n"><a class="back" href="#/">[go back]</a><h1 class="h">launch a coin</h1>
+<p class="lead">name it, pick how fees work, launch. you approve everything in your wallet.</p>
+<form id="lf" novalidate><label class="f" for="n">coin name</label><input class="inp w" id="n" maxlength="32" placeholder="name your coin"><div class="hint"><span class="err" id="en"></span><span id="cn">0/32</span></div>
+<label class="f" for="t">ticker</label><input class="inp w" id="t" maxlength="10" placeholder="$ TICKER"><div class="hint"><span class="err" id="et"></span><span id="ct">0/10</span></div>
+<label class="f" for="d">description</label><textarea class="inp w" id="d" maxlength="500"></textarea><div class="hint"><span></span><span id="cd">0/500</span></div>
+<label class="f">image</label><label class="drop"><input type="file" id="im" accept="image/*" hidden><span id="fn">drag and drop an image, or [select file]</span></label>
+<label class="f">fees</label><div class="two"><label class="card opt"><input type="radio" name="fm" value="cashback" checked><span><b class="pr">cashback to holders</b><br><span class="mf" style="font-size:13px">fees go back to holders.</span></span></label>
+<label class="card opt"><input type="radio" name="fm" value="dev"><span><b class="pr">fees to the dev</b><br><span class="mf" style="font-size:13px">you keep the fees.</span></span></label></div>
+<p style="margin-top:24px"><button class="btn fill cta" type="submit" style="margin:0;font-size:16px;padding:10px 28px">[launch coin]</button></p></form></main>`;
+
+const R={home,coins,how,launch},T={home:"pump v1: bringing back what made early launches work",coins:"recently launched · pump v1",how:"how it works · pump v1",launch:"launch a coin · pump v1"};
+function go(){const k=location.hash.replace(/^#\/?/,'')||'home',p=R[k]?k:'home';document.getElementById('app').innerHTML=R[p]();document.title=T[p];scrollTo(0,0)}
+addEventListener('hashchange',go);go();
+
+/* ---------- Interactions ---------- */
+let tm;function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('on');clearTimeout(tm);tm=setTimeout(()=>t.classList.remove('on'),3500)}
+document.addEventListener('click',e=>{
+ if(e.target.closest('.wallet'))toast('wallet connection is not available in this static version.');
+ const s=e.target.closest('.sort');if(s){document.querySelectorAll('.sort').forEach(x=>x.classList.toggle('on',x==s))}});
+document.addEventListener('input',e=>{const i=e.target,m={n:'cn',t:'ct',d:'cd'}[i.id];if(m)document.getElementById(m).textContent=i.value.length+'/'+i.maxLength;
+ if(i.id=='q'){const q=i.value.trim();document.getElementById('empty').innerHTML=q?`no coin matches “${q.replace(/[<>&"]/g,'')}”`:'no coins yet — be the first to <a href="#/launch">[start a new coin]</a>'}});
+document.addEventListener('change',e=>{if(e.target.id=='im'){const f=e.target.files[0];document.getElementById('fn').textContent=f?f.name:'drag and drop an image, or [select file]'}});
+document.addEventListener('submit',e=>{if(e.target.id!='lf')return;e.preventDefault();
+ const n=document.getElementById('n').value.trim(),t=document.getElementById('t').value.trim();
+ document.getElementById('en').textContent=n?'':'name is required';document.getElementById('et').textContent=t?'':'ticker is required';
+ if(n&&t)toast('launching is not connected to a backend in this static version. nothing was sent.')});
+</script>
+</body>
+</html>
